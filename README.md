@@ -1,6 +1,6 @@
 Himanshu Soni
 himanshusoni1921@gmail.com
-[ADD VIDEO RECORDING LINK]
+(https://drive.google.com/file/d/1ByD0bzu9j_kWwerrYcGVaY_nId-qlMud/view?usp=sharing)
 python3 checker.py /path/to/data_pack
 
 # Aeron Weather-Station Data-Quality Checker
