@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeline Schools Weather Network - Data Health Report</title>
+<style>
+  :root {
+    --ink: #14212b;
+    --muted: #5b6b76;
+    --line: #d8e0e5;
+    --paper: #ffffff;
+    --canvas: #e9eef2;
+    --navy: #12304a;
+    --teal: #0f766e;
+    --red: #b42318;
+    --red-soft: #fdecea;
+    --amber: #b45309;
+    --amber-soft: #fff4e5;
+    --green: #18794e;
+    --green-soft: #e8f5ee;
+    --blue-soft: #e8f1f8;
+    --shadow: 0 8px 30px rgba(18, 48, 74, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 24px 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    width: 210mm;
+    margin: 0 auto;
+    padding: 12mm 13mm 10mm;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .report-page { position: relative; }
+  .page-1 { padding-bottom: 3mm; }
+  .page-2 { padding-top: 1mm; }
+  .masthead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8mm;
+    padding-bottom: 4mm;
+    border-bottom: 2.2px solid var(--navy);
+  }
+  .eyebrow {
+    margin: 0 0 1.5mm;
+    color: var(--teal);
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 21.5pt;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .subtitle {
+    margin-top: 1.2mm;
+    color: var(--teal);
+    font-size: 12.5pt;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  .period {
+    margin-top: 2mm;
+    color: var(--muted);
+    font-size: 8pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .flag-badge {
+    min-width: 26mm;
+    padding: 3mm 4mm;
+    border: 1px solid #c9d8df;
+    border-top: 4px solid var(--teal);
+    background: #f7fafb;
+    text-align: center;
+    flex: 0 0 auto;
+  }
+  .flag-badge strong {
+    display: block;
+    color: var(--navy);
+    font-size: 20pt;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .flag-badge span {
+    display: block;
+    margin-top: 1mm;
+    color: var(--muted);
+    font-size: 6.8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2.2mm;
+    margin: 4mm 0 4.5mm;
+  }
+  .kpi {
+    min-height: 16mm;
+    padding: 2.4mm 2.6mm;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--teal);
+    background: #f8fafb;
+  }
+  .kpi .value {
+    color: var(--navy);
+    font-size: 15.5pt;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .label {
+    margin-top: 1mm;
+    color: var(--muted);
+    font-size: 6.8pt;
+    line-height: 1.25;
+  }
+  h2 {
+    margin: 4.2mm 0 2.2mm;
+    padding-bottom: 1.2mm;
+    border-bottom: 1px solid var(--line);
+    color: var(--navy);
+    font-size: 9.2pt;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+  }
+  h2 .cont {
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+  p { margin: 0 0 2mm; }
+  .overview p {
+    max-width: 176mm;
+    font-size: 8.8pt;
+  }
+  .overview strong { color: var(--navy); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.1pt;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    padding: 1.8mm 1.6mm;
+    border-bottom: 1.4px solid var(--navy);
+    color: var(--muted);
+    font-size: 6.8pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: bottom;
+  }
+  td {
+    padding: 1.55mm 1.6mm;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+  .station-cell strong {
+    display: block;
+    color: var(--navy);
+    font-size: 8.8pt;
+    line-height: 1.1;
+  }
+  .station-cell span {
+    display: block;
+    margin-top: 0.5mm;
+    color: var(--muted);
+    font-size: 6.9pt;
+    line-height: 1.2;
+  }
+  .coverage { font-weight: 700; }
+  .coverage.partial { color: var(--red); }
+  .num { white-space: nowrap; }
+  .chip {
+    display: inline-block;
+    margin-right: 1mm;
+    padding: 0.4mm 1.5mm;
+    border-radius: 8px;
+    font-size: 6.4pt;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .chip.major { background: var(--red-soft); color: var(--red); }
+  .chip.good { background: var(--green-soft); color: var(--green); }
+  .chip.warn { background: var(--amber-soft); color: var(--amber); }
+  .chip.info { background: var(--blue-soft); color: var(--navy); }
+  .assessment { color: var(--ink); font-size: 7.9pt; }
+  .footnote {
+    margin: 1.6mm 0 0;
+    color: var(--muted);
+    font-size: 6.9pt;
+    line-height: 1.3;
+  }
+  .findings {
+    display: grid;
+    gap: 1.8mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .finding {
+    display: grid;
+    grid-template-columns: 7mm 1fr;
+    gap: 2mm;
+    padding: 2.0mm 2.4mm;
+    border-left: 3px solid var(--teal);
+    background: #fbfcfd;
+    break-inside: avoid;
+  }
+  .finding.major { border-left-color: var(--red); }
+  .finding.warn { border-left-color: var(--amber); }
+  .finding .n {
+    color: var(--teal);
+    font-size: 11.5pt;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .finding.major .n { color: var(--red); }
+  .finding.warn .n { color: var(--amber); }
+  .finding h3 {
+    margin: 0 0 0.7mm;
+    color: var(--navy);
+    font-size: 8.9pt;
+    line-height: 1.2;
+  }
+  .finding p {
+    margin: 0;
+    font-size: 8.1pt;
+    line-height: 1.32;
+  }
+  .impact { color: var(--navy); font-weight: 650; }
+  .evidence {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5mm;
+    margin-top: 2.5mm;
+    break-inside: avoid;
+  }
+  .evidence > div {
+    padding: 2.4mm 2.8mm;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--green);
+    background: #fbfcfd;
+  }
+  .evidence .least { border-top-color: var(--amber); }
+  .kicker {
+    margin-bottom: 0.8mm;
+    color: var(--muted);
+    font-size: 6.5pt;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .evidence h4 {
+    margin: 0 0 0.8mm;
+    color: var(--navy);
+    font-size: 8.8pt;
+  }
+  .evidence p {
+    margin: 0;
+    font-size: 7.7pt;
+    line-height: 1.32;
+  }
+  .actions td { padding: 1.7mm 1.6mm; }
+  .action {
+    display: inline-block;
+    padding: 0.5mm 1.8mm;
+    border-radius: 3px;
+    font-size: 6.8pt;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .action.exclude { background: var(--red-soft); color: var(--red); }
+  .action.correct { background: var(--blue-soft); color: var(--navy); }
+  .action.keep { background: var(--green-soft); color: var(--green); }
+  .action.investigate { background: var(--amber-soft); color: var(--amber); }
+  code {
+    padding: 0 0.6mm;
+    background: #eef2f4;
+    color: var(--navy);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 7.2pt;
+  }
+  .limitations ul {
+    margin: 0;
+    padding-left: 4.2mm;
+    font-size: 7.8pt;
+    line-height: 1.33;
+  }
+  .limitations li { margin-bottom: 1.1mm; }
+  .limitations strong { color: var(--navy); }
+  .report-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+    margin-top: 4mm;
+    padding-top: 2mm;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 6.5pt;
+    break-inside: avoid;
+  }
+  .page-2 .report-footer { margin-top: 5mm; }
+  @media screen {
+    .page-2 {
+      margin-top: 7mm;
+      padding-top: 7mm;
+      border-top: 1px dashed #c4d0d7;
+    }
+  }
+  @media screen and (max-width: 820px) {
+    body { padding: 0; }
+    .sheet { width: auto; padding: 7mm 5mm; box-shadow: none; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .masthead { display: block; }
+    .flag-badge { display: inline-block; margin-top: 3mm; }
+    .evidence { grid-template-columns: 1fr; }
+    table { font-size: 7.4pt; }
+  }
+  @page {
+    size: A4;
+    margin: 10mm 11mm 9mm;
+  }
+  @media print {
+    body { padding: 0; background: #fff; font-size: 9pt; }
+    .sheet { width: auto; margin: 0; padding: 0; box-shadow: none; }
+    .page-1 { break-after: page; page-break-after: always; padding-bottom: 0; }
+    .page-2 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .finding, .evidence, .actions tr, .limitations li, .report-footer { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <!-- PAGE 1 -->
+  <section class="report-page page-1" aria-label="Page 1: overview, station summary and findings">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">Aeron Systems &middot; Data Quality Review</div>
+        <h1>Ridgeline Schools Weather Network</h1>
+        <div class="subtitle">Data Health Report</div>
+        <div class="period">Reporting period: 1 March &ndash; 11 April 2025 (UTC) &middot; 8 stations &middot; 10-minute sampling</div>
+      </div>
+      <div class="flag-badge" aria-label="29 final flags">
+        <strong>29</strong>
+        <span>final flags</span>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Network at a glance">
+      <div class="kpi"><div class="value">8</div><div class="label">stations</div></div>
+      <div class="kpi"><div class="value">42</div><div class="label">calendar days &middot; 6,048 expected slots per station</div></div>
+      <div class="kpi"><div class="value">99.6%</div><div class="label">complete &middot; 48,170 / 48,384 records</div></div>
+      <div class="kpi"><div class="value">29</div><div class="label">final flags &middot; 7 exclude, 2 correct, 20 keep</div></div>
+      <div class="kpi"><div class="value">936</div><div class="label">readings excluded &middot; 485 temp, 451 RH</div></div>
+    </section>
+
+    <section class="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Network overview</h2>
+      <p>All eight stations span <strong>1 March 00:00 to 11 April 23:50 UTC</strong> at a 10-minute interval. Seven stations have complete 6,048-record series; S08 has <strong>5,834 usable records</strong> after a 144-row replay was removed, leaving a 214-record gap. Network completeness is <strong>99.6%</strong> (48,170 / 48,384). After the S06 clock correction and S08 replay removal, the cleaned series is usable, but quality is uneven: the serious data problems are at <strong>S03</strong> (temperature) and <strong>S05</strong> (humidity and metadata), <strong>S06</strong> needs its timestamps corrected, and <strong>S08</strong> is incomplete. GPS signal faults occur at every station but do not affect the weather channels. The final <code>flags.csv</code> has 29 rows: 7 <code>exclude</code>, 2 <code>correct</code> and 20 <code>keep</code>; every row was checked against the raw CSVs, NMEA logs, metadata and maintenance notes. Three <code>keep</code> rows warn about maintenance-linked S02 pressure, S04 rain and S07 wind changes rather than excluding the values.</p>
+    </section>
+
+    <section aria-labelledby="health-title">
+      <h2 id="health-title">Station health summary</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Station</th>
+            <th scope="col">Coverage</th>
+            <th scope="col">Non-GPS flags</th>
+            <th scope="col">GPS<br>chk / no-fix</th>
+            <th scope="col">Assessment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="station-cell"><strong>S01</strong><span>Saddle Ridge Hut</span></td>
+            <td class="coverage">100%</td>
+            <td>&mdash;</td>
+            <td class="num">4 / 14</td>
+            <td><span class="chip good">Reliable</span><span class="assessment">weather; GPS degraded</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S02</strong><span>North Mesa School</span></td>
+            <td class="coverage">100%</td>
+            <td>1 keep</td>
+            <td class="num">30 / 18</td>
+            <td><span class="chip warn">Caution</span><span class="assessment">pressure step</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S03</strong><span>Valley Library</span></td>
+            <td class="coverage">100%</td>
+            <td>481 flatline; 4 extremes</td>
+            <td class="num">3 / 13</td>
+            <td><span class="chip major">Major</span><span class="assessment">temperature</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S04</strong><span>Foothills Community Garden</span></td>
+            <td class="coverage">100%</td>
+            <td>1 keep</td>
+            <td class="num">4 / 26</td>
+            <td><span class="chip warn">Caution</span><span class="assessment">rain spike</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S05</strong><span>Eastside Rec Centre</span></td>
+            <td class="coverage">100%</td>
+            <td>451 RH &gt;100%; metadata 20.455 km</td>
+            <td class="num">1 / 25</td>
+            <td><span class="chip major">Major</span><span class="assessment">humidity &amp; metadata</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S06</strong><span>South Hills Fire Station</span></td>
+            <td class="coverage">100%</td>
+            <td>Clock +6 h; 2,639 rows</td>
+            <td class="num">3 / 18</td>
+            <td><span class="chip info">Corrected</span><span class="assessment">timestamp</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S07</strong><span>Riverbend Farm</span></td>
+            <td class="coverage">100%</td>
+            <td>1 keep</td>
+            <td class="num">2 / 24</td>
+            <td><span class="chip warn">Caution</span><span class="assessment">wind shift</span></td>
+          </tr>
+          <tr>
+            <td class="station-cell"><strong>S08</strong><span>Plains Grange Hall</span></td>
+            <td class="coverage partial">96.5%</td>
+            <td>214 missing; 144 replay</td>
+            <td class="num">8 / 22</td>
+            <td><span class="chip major">Major</span><span class="assessment">completeness</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footnote">S02, S04 and S07 each carry one <code>keep</code> row for a maintenance-linked signature: a pressure step, a rain spike and a wind shift. The rows warn about comparability; they do not exclude weather data or assert a calibration. GPS columns count checksum failures / RMC status-V records; they affect positioning, not weather observations. Labels reflect emitted flags, not a composite health score.</p>
+    </section>
+
+    <section aria-labelledby="findings-title">
+      <h2 id="findings-title">Key findings</h2>
+      <ol class="findings">
+        <li class="finding major">
+          <div class="n">01</div>
+          <div>
+            <h3>S03 temperature sensor stuck for 80 hours</h3>
+            <p><strong>481 consecutive readings</strong> are exactly 6.5 &deg;C from 18 March 06:00 to 21 March 14:00, while six other weather channels continue to change; the next reading is 0.9 &deg;C. Four isolated -40.0/85.0 &deg;C readings occur outside the flatline. <span class="impact">Impact: 485 temperature readings excluded (481 flatline + 4 extremes).</span></p>
+          </div>
+        </li>
+        <li class="finding major">
+          <div class="n">02</div>
+          <div>
+            <h3>S05 humidity is physically invalid for 451 readings</h3>
+            <p>Relative humidity is <strong>101&ndash;105%</strong> from 7 March 12:10 to 11 March 00:00, with an 80-minute maximum gap between invalid readings; it drops to 7.0% at 00:10. The 10 March volunteer note reports the same humidity symptom. <span class="impact">Impact: exclude S05 RH for this event; other channels remain usable.</span></p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="report-footer">
+      <span>Ridgeline Schools Weather Network &middot; Data Health Report</span>
+      <span>Reporting period 1 Mar &ndash; 11 Apr 2025 (UTC)</span>
+      <span>Page 1 of 2</span>
+    </footer>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="report-page page-2" aria-label="Page 2: findings, actions and limitations">
+    <section aria-labelledby="findings-cont-title">
+      <h2 id="findings-cont-title">Key findings <span class="cont">(continued)</span></h2>
+      <ol class="findings" start="3">
+        <li class="finding warn">
+          <div class="n">03</div>
+          <div>
+            <h3>S06 clock reset shifted 2,639 rows by +6 hours</h3>
+            <p>A backward jump from 16:00 to 10:10 on 24 March created <strong>36 duplicate timestamps</strong>. <strong>435 checksum-valid active RMC offsets</strong> support the +6 h correction, with a maximum residual of 2 s; the 24 March battery/reboot note is consistent. <span class="impact">Impact: corrected series is usable; raw timestamps after the reset are 6 h early.</span></p>
+          </div>
+        </li>
+        <li class="finding major">
+          <div class="n">04</div>
+          <div>
+            <h3>S08 lost 214 records and duplicated 24 hours</h3>
+            <p><strong>214 expected records</strong> are missing between 16 March 13:50 and 18 March 01:40, with no GPS records inside the gap. A <strong>144-row replay</strong> exactly duplicates 5 April and was appended after 11 April. <span class="impact">Impact: S08 is 96.5% complete (5,834 / 6,048 after replay removal); the gap is retained, not imputed.</span></p>
+          </div>
+        </li>
+        <li class="finding">
+          <div class="n">05</div>
+          <div>
+            <h3>GPS faults affect every station, but not the weather channels</h3>
+            <p>Across the network there are <strong>55 checksum failures</strong> and <strong>160 RMC status-V records</strong>; four records are counted in both categories. <span class="impact">Impact: affected positions are excluded from the valid GPS set; weather observations are retained.</span></p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="evidence" aria-label="Strongest and least certain flags">
+      <div class="strongest">
+        <div class="kicker">Strongest flag</div>
+        <h4>S08 appended replay</h4>
+        <p>All 144 rows match the 5 April block exactly on timestamps and values, so removal is unambiguous and loses no genuine readings.</p>
+      </div>
+      <div class="least">
+        <div class="kicker">Least certain flag</div>
+        <h4>S05 metadata mismatch</h4>
+        <p>The 20.455 km disagreement is certain, but the data cannot tell whether the metadata or the GPS median is the true site; the action excludes metadata, not weather data.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="actions-title">
+      <h2 id="actions-title">Recommended actions</h2>
+      <table class="actions">
+        <thead>
+          <tr><th scope="col">Action</th><th scope="col">Scope</th><th scope="col">Basis in final flags</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="action exclude">Exclude</span></td>
+            <td>S03 <code>temp_c</code>: 481 flatline readings plus 4 isolated extremes (485 readings). S05 <code>rh_pct</code>: 451 readings. S05 metadata from coordinate-dependent use.</td>
+            <td>7 <code>exclude</code> rows: 5 S03 temperature, 1 S05 RH, 1 S05 metadata.</td>
+          </tr>
+          <tr>
+            <td><span class="action correct">Correct</span></td>
+            <td>S06 timestamp: apply +6 h to 2,639 rows. S08: remove the 144-row replay block.</td>
+            <td>2 <code>correct</code> rows: <code>clock_reset_timestamp_shift</code>, <code>appended_replay_block</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="action keep">Retain</span></td>
+            <td>All other weather observations, including S06 after correction and S08 after replay removal. S02 pressure after the board swap, S04 rain spike and S07 wind after the anemometer change stay available with a warning. Keep the S08 gap documented; do not impute.</td>
+            <td>20 <code>keep</code> rows: 16 grouped GPS signal flags, 1 <code>missing_records</code> flag and 3 maintenance warnings.</td>
+          </tr>
+          <tr>
+            <td><span class="action investigate">Investigate</span></td>
+            <td>S05 metadata versus GPS truth; S03 -40/85 &deg;C codebook.</td>
+            <td>S05 metadata is an emitted <code>exclude</code> flag; the S03 codebook is unresolved. The maintenance signatures are already <code>keep</code> warnings.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="limitations" aria-labelledby="limits-title">
+      <h2 id="limits-title">Limitations</h2>
+      <ul>
+        <li><strong>Maintenance-linked changes are warnings, not corrections.</strong> S02 pressure has a +6.5 hPa step at 21 March 17:20, after the uncalibrated board swap; S04 rain totals 33.4 mm at 2 April 16:10&ndash;16:30; and S07 wind falls from a 10.2 km/h 72-hour median to 2.2 km/h after the 26 March anemometer replacement. The <code>keep</code> rows retain the values; no calibration is asserted. The S04 spike may be cleaning, but a real isolated burst cannot be ruled out.</li>
+        <li><strong>S05 coordinate truth is unresolved.</strong> Metadata and the GPS median disagree by 20.455 km; the report excludes metadata from coordinate use but cannot confirm the site.</li>
+        <li><strong>S03 -40/85 &deg;C values could be undocumented sentinel codes.</strong> No codebook is provided; they are excluded as isolated extremes, not confirmed missing codes.</li>
+        <li><strong>GPS flags are grouped.</strong> They give counts and envelopes, not every affected timestamp; use the NMEA files for record-level filtering.</li>
+        <li><strong>No independent calibration reference.</strong> The candidate S02 pressure correction and S07 wind comparability are not validated by a reference instrument, and no correction is applied in the final flags.</li>
+      </ul>
+    </section>
+
+    <footer class="report-footer">
+      <span>Sources: 8 station CSVs &middot; 8 NMEA logs &middot; stations.csv &middot; maintenance log</span>
+      <span>29 final flags &middot; 58 checker tests passed</span>
+      <span>Prepared 30 Nov 2026 &middot; Page 2 of 2</span>
+    </footer>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Do not upload the provided dataset
+aeron_pack/
+data/
+dataset/
